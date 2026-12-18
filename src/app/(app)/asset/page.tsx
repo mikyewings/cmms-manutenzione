@@ -33,7 +33,7 @@ function NodeLink({ n }: { n: TreeNode | (TreeNode & { path?: string }) }) {
     <Link href={`/asset/${n.id}`} className="hover:underline">
       <span className="font-mono text-xs text-slate-500">{n.code}</span>{" "}
       <span className="text-slate-900">{n.name}</span>{" "}
-      <span className="text-xs text-slate-400">{NODE_TYPE_LABEL[n.type]}</span>
+      <span className="text-xs text-slate-500">{NODE_TYPE_LABEL[n.type]}</span>
       {n.criticality === "A" && <span className="ml-2 rounded bg-red-100 px-1.5 text-xs text-red-700">A</span>}
     </Link>
   );
