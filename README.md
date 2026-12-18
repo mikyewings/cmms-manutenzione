@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Manutenzione (CMMS interno)
 
-## Getting Started
+Gestione della manutenzione per uso interno: anagrafica asset ad albero con QR Code, segnalazioni guasti da QR,
+ordini di lavoro e manutenzione preventiva. Stack: Next.js + Supabase, pubblicato su Vercel.
 
-First, run the development server:
+## Stato
+
+| Passo | Contenuto | Stato |
+| --- | --- | --- |
+| 2 | Login, utenti e ruoli, albero asset, scheda tecnica, allegati, etichette QR, import Excel, segnalazione da QR | fatto |
+| 3 | Coda segnalazioni, ordini di lavoro, esecuzione da telefono, notifiche email | da fare |
+| 4 | Piani preventivi, scadenzario (antincendio, serbatoi), cruscotto, export | da fare |
+
+## Messa in funzione (circa 20 minuti)
+
+### 1. Supabase
+
+1. Crea un account su [supabase.com](https://supabase.com) e un nuovo progetto, regione **Central EU (Frankfurt)**.
+2. Apri **SQL Editor**, incolla tutto il contenuto di `supabase/migrations/0001_init.sql` ed esegui.
+3. In **Authentication > Sign In / Providers** disattiva **Allow new users to sign up**: gli utenti li crei tu dall'app.
+4. In **Authentication > Users** premi **Add user > Create new user** e crea il tuo utente con email e password,
+   spuntando *Auto Confirm User*. Il primo utente creato diventa automaticamente **Responsabile**.
+5. In **Project Settings > API** copia `Project URL`, la chiave `anon` e la chiave `service_role`.
+
+### 2. Prova sul tuo computer (facoltativo)
+
+Serve [Node.js](https://nodejs.org) 20 o superiore.
 
 ```bash
+cp .env.example .env.local   # poi compila i valori copiati da Supabase
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Apri http://localhost:3000 e accedi con l'utente creato al punto 4.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Pubblicazione su Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Accedi a [vercel.com](https://vercel.com) con GitHub e importa questo repository.
+2. In **Environment Variables** inserisci le quattro variabili di `.env.example`.
+   `NEXT_PUBLIC_SITE_URL` deve essere l'indirizzo definitivo (es. `https://manutenzione-tuaazienda.vercel.app`),
+   perché finisce dentro i QR Code stampati.
+3. Premi **Deploy**. Ogni modifica caricata su GitHub viene pubblicata in automatico.
 
-## Learn More
+## Primo utilizzo
 
-To learn more about Next.js, take a look at the following resources:
+1. **Asset > Importa da Excel**: scarica il modello, copia le tue anagrafiche, verifica e importa.
+   La colonna `codice_padre` costruisce l'albero (sito > reparto > linea > asset).
+2. **Utenti**: crea i tecnici con una password provvisoria.
+3. **Asset > Stampa tutte le etichette QR**: PDF A4 con 21 etichette 70 x 42,3 mm per foglio.
+   Dalla scheda di un elemento puoi stampare solo quello e ciò che contiene.
+4. Chiunque inquadri un QR con il telefono vede l'asset e può inviare una segnalazione senza login.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Ruoli
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Ruolo | Può |
+| --- | --- |
+| Responsabile | tutto: utenti, anagrafica, import, etichette, documenti |
+| Tecnico | consultare asset e documenti, caricare foto e documenti |
+| Richiedente | aprire segnalazioni |
 
-## Deploy on Vercel
+## Struttura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `supabase/migrations/` schema, permessi (Row Level Security), audit log, funzioni per il QR pubblico
+- `src/app/(app)/` pagine riservate agli utenti autenticati
+- `src/app/q/[token]/` pagina pubblica aperta dal QR
+- `src/lib/` accesso a Supabase, ruoli, albero, import Excel
