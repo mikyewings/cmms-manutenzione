@@ -9,6 +9,8 @@ import { NODE_TYPE_LABEL, siteUrl } from "@/lib/labels";
 import { Button, Card, Notice, PageTitle } from "@/components/ui";
 import { NodeForm } from "../node-form";
 import { ConfirmButton } from "@/components/confirm-button";
+import { DUE_LABEL, DUE_STYLE, dueState, frequencyLabel, type ScheduleRow } from "@/lib/plans";
+import { formatDate } from "@/lib/wo";
 import { deleteAttachment, deleteNode, uploadAttachment } from "../actions";
 
 const ERRORS: Record<string, string> = {
@@ -27,11 +29,16 @@ export default async function NodePage({ params, searchParams }: PageProps<"/ass
   if (!node) notFound();
 
   const supabase = await createClient();
-  const { data: attachments } = await supabase
-    .from("attachments")
-    .select("id, file_name, storage_path, size_bytes, created_at")
-    .eq("node_id", id)
-    .order("created_at", { ascending: false });
+  const [{ data: attachments }, { data: planRows }] = await Promise.all([
+    supabase
+      .from("attachments")
+      .select("id, file_name, storage_path, size_bytes, created_at")
+      .eq("node_id", id)
+      .order("created_at", { ascending: false }),
+    // i tecnici leggono i piani (RLS: staff); la vista non esiste finché non si esegue la migrazione 0003
+    supabase.from("plan_schedule").select("*").eq("node_id", id).eq("active", true).order("due_on"),
+  ]);
+  const plans = (planRows ?? []) as ScheduleRow[];
   const signed = attachments?.length
     ? (await supabase.storage.from("files").createSignedUrls(attachments.map((a) => a.storage_path), 3600)).data ?? []
     : [];
@@ -100,6 +107,43 @@ export default async function NodePage({ params, searchParams }: PageProps<"/ass
           )}
         </div>
       </div>
+
+      <Card className="mt-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Manutenzione programmata</h2>
+          {isResp && (
+            <Link href={`/scadenzario/nuovo?asset=${id}`} className="inline-flex min-h-11 items-center text-sm text-blue-700 hover:underline">
+              Aggiungi piano
+            </Link>
+          )}
+        </div>
+        {plans.length ? (
+          <ul className="divide-y divide-slate-100 text-sm">
+            {plans.map((p) => {
+              const st = dueState(p);
+              const inner = (
+                <>
+                  <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${DUE_STYLE[st]}`}>{DUE_LABEL[st]}</span>
+                  <span className="font-medium">{p.name}</span>
+                  <span className="text-slate-500">{frequencyLabel(p.freq_unit, p.freq_interval)}</span>
+                  <span className="ml-auto">scadenza {formatDate(p.due_on)}</span>
+                </>
+              );
+              return (
+                <li key={p.id}>
+                  {isResp ? (
+                    <Link href={`/scadenzario/${p.id}`} className="flex min-h-11 flex-wrap items-center gap-2 py-1.5 hover:underline">{inner}</Link>
+                  ) : (
+                    <div className="flex min-h-11 flex-wrap items-center gap-2 py-1.5">{inner}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500">Nessun piano di manutenzione su questo elemento.</p>
+        )}
+      </Card>
 
       <Card className="mt-4">
         <h2 className="mb-3 font-semibold">Documenti e foto</h2>

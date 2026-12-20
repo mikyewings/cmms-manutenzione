@@ -11,6 +11,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           { href: "/", label: "Home" },
           { href: "/segnalazioni", label: "Segnalazioni" },
           { href: "/odl", label: "Ordini di lavoro" },
+          { href: "/scadenzario", label: "Scadenzario" },
           { href: "/asset", label: "Asset" },
           { href: "/utenti", label: "Utenti" },
         ]
