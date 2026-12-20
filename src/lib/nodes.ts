@@ -19,3 +19,10 @@ export function parentOptions(rows: NodeRow[]) {
     }))
     .sort((a, b) => a.label.localeCompare(b.label, "it", { numeric: true }));
 }
+
+/** Tutti gli elementi dell'albero con il percorso, per scegliere dove intervenire. */
+export function nodeOptions(rows: NodeRow[]) {
+  return rows
+    .map((r) => ({ id: r.id, label: [...pathOf(rows, r.id).map((p) => p.code), r.code].join(" > ") + " · " + r.name }))
+    .sort((a, b) => a.label.localeCompare(b.label, "it", { numeric: true }));
+}

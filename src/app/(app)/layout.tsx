@@ -9,19 +9,23 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     me.role === "responsabile"
       ? [
           { href: "/", label: "Home" },
+          { href: "/segnalazioni", label: "Segnalazioni" },
+          { href: "/odl", label: "Ordini di lavoro" },
           { href: "/asset", label: "Asset" },
           { href: "/utenti", label: "Utenti" },
         ]
-      : [
-          { href: "/", label: "Home" },
-          { href: "/asset", label: "Asset" },
-        ];
+      : me.role === "tecnico"
+        ? [
+            { href: "/odl", label: "I miei OdL" },
+            { href: "/asset", label: "Asset" },
+          ]
+        : [{ href: "/", label: "Home" }];
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-2">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
           <Link href="/" className="font-semibold text-blue-800">Manutenzione</Link>
-          <nav className="flex gap-1 text-sm">
+          <nav className="flex flex-wrap gap-1 text-sm">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="rounded-md px-3 py-2 text-slate-700 hover:bg-slate-100">
                 {l.label}

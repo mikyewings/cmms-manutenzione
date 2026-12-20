@@ -21,6 +21,9 @@ export function ReportForm({ token }: { token: string }) {
           <option value="alta">Alta, la macchina è ferma o c&apos;è un rischio</option>
         </Select>
       </Field>
+      <Field label="Foto (facoltative, fino a 3)">
+        <input type="file" name="photo" accept="image/*" capture="environment" multiple className="text-sm" />
+      </Field>
       <Field label="Il tuo nome (facoltativo)">
         <Input name="name" autoComplete="name" />
       </Field>

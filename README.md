@@ -8,7 +8,7 @@ ordini di lavoro e manutenzione preventiva. Stack: Next.js + Supabase, pubblicat
 | Passo | Contenuto | Stato |
 | --- | --- | --- |
 | 2 | Login, utenti e ruoli, albero asset, scheda tecnica, allegati, etichette QR, import Excel, segnalazione da QR | fatto |
-| 3 | Coda segnalazioni, ordini di lavoro, esecuzione da telefono, notifiche email | da fare |
+| 3 | Coda segnalazioni, ordini di lavoro, esecuzione da telefono, foto nelle segnalazioni, notifiche email | fatto |
 | 4 | Piani preventivi, scadenzario (antincendio, serbatoi), cruscotto, export | da fare |
 
 ## Messa in funzione (circa 20 minuti)
@@ -16,7 +16,7 @@ ordini di lavoro e manutenzione preventiva. Stack: Next.js + Supabase, pubblicat
 ### 1. Supabase
 
 1. Crea un account su [supabase.com](https://supabase.com) e un nuovo progetto, regione **Central EU (Frankfurt)**.
-2. Apri **SQL Editor**, incolla tutto il contenuto di `supabase/migrations/0001_init.sql` ed esegui.
+2. Apri **SQL Editor** ed esegui, in ordine, ogni file di `supabase/migrations/` (`0001_init.sql`, `0002_ordini_di_lavoro.sql`, ...).
 3. In **Authentication > Sign In / Providers** disattiva **Allow new users to sign up**: gli utenti li crei tu dall'app.
 4. In **Authentication > Users** premi **Add user > Create new user** e crea il tuo utente con email e password,
    spuntando *Auto Confirm User*. Il primo utente creato diventa automaticamente **Responsabile**.
@@ -41,6 +41,13 @@ Apri http://localhost:3000 e accedi con l'utente creato al punto 4.
    `NEXT_PUBLIC_SITE_URL` deve essere l'indirizzo definitivo (es. `https://manutenzione-tuaazienda.vercel.app`),
    perché finisce dentro i QR Code stampati.
 3. Premi **Deploy**. Ogni modifica caricata su GitHub viene pubblicata in automatico.
+
+### 4. Email automatiche (facoltative)
+
+Senza configurazione l'app funziona ma non invia email. Per attivarle crea un account su [resend.com](https://resend.com),
+verifica il dominio aziendale e aggiungi su Vercel le variabili `RESEND_API_KEY` e `MAIL_FROM`
+(es. `Manutenzione <manutenzione@tuaazienda.it>`). Le email partono quando un OdL viene assegnato o completato,
+quando arriva una segnalazione e quando una segnalazione viene risolta o respinta.
 
 ## Primo utilizzo
 

@@ -56,9 +56,14 @@ export default async function NodePage({ params, searchParams }: PageProps<"/ass
       <PageTitle
         actions={
           isResp && (
-            <Link href={`/asset/nuovo?padre=${id}`} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm">
-              Aggiungi elemento qui dentro
-            </Link>
+            <>
+              <Link href={`/odl/nuovo?asset=${id}`} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white">
+                Nuovo ordine di lavoro
+              </Link>
+              <Link href={`/asset/nuovo?padre=${id}`} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm">
+                Aggiungi elemento qui dentro
+              </Link>
+            </>
           )
         }
       >
