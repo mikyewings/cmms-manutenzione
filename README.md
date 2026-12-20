@@ -9,7 +9,7 @@ ordini di lavoro e manutenzione preventiva. Stack: Next.js + Supabase, pubblicat
 | --- | --- | --- |
 | 2 | Login, utenti e ruoli, albero asset, scheda tecnica, allegati, etichette QR, import Excel, segnalazione da QR | fatto |
 | 3 | Coda segnalazioni, ordini di lavoro, esecuzione da telefono, foto nelle segnalazioni, notifiche email | fatto |
-| 4 | Piani preventivi, scadenzario (antincendio, serbatoi), cruscotto, export | da fare |
+| 4 | Piani preventivi con OdL automatici, scadenzario di legge (antincendio, serbatoi), cruscotto, export Excel | fatto |
 
 ## Messa in funzione (circa 20 minuti)
 
@@ -42,12 +42,21 @@ Apri http://localhost:3000 e accedi con l'utente creato al punto 4.
    perché finisce dentro i QR Code stampati.
 3. Premi **Deploy**. Ogni modifica caricata su GitHub viene pubblicata in automatico.
 
-### 4. Email automatiche (facoltative)
+### 4. Manutenzione preventiva automatica
+
+La migrazione `0003_preventiva_scadenzario.sql` attiva **pg_cron**, che ogni notte crea gli ordini di lavoro dei piani in scadenza.
+Se nel SQL Editor compare l'avviso *pg_cron non disponibile*, attiva **Integrations > Cron** in Supabase e riesegui il file.
+Anche senza pg_cron gli OdL vengono creati ogni volta che il responsabile apre la Home o lo Scadenzario.
+
+### 5. Email automatiche (facoltative)
 
 Senza configurazione l'app funziona ma non invia email. Per attivarle crea un account su [resend.com](https://resend.com),
 verifica il dominio aziendale e aggiungi su Vercel le variabili `RESEND_API_KEY` e `MAIL_FROM`
 (es. `Manutenzione <manutenzione@tuaazienda.it>`). Le email partono quando un OdL viene assegnato o completato,
 quando arriva una segnalazione e quando una segnalazione viene risolta o respinta.
+
+Per gli avvisi della manutenzione programmata aggiungi anche `CRON_SECRET` (una frase lunga a caso, almeno 16 caratteri):
+ogni mattina i tecnici ricevono gli OdL preventivi nuovi e il lunedì il responsabile riceve il riepilogo delle scadenze di legge.
 
 ## Primo utilizzo
 
@@ -57,12 +66,16 @@ quando arriva una segnalazione e quando una segnalazione viene risolta o respint
 3. **Asset > Stampa tutte le etichette QR**: PDF A4 con 21 etichette 70 x 42,3 mm per foglio.
    Dalla scheda di un elemento puoi stampare solo quello e ciò che contiene.
 4. Chiunque inquadri un QR con il telefono vede l'asset e può inviare una segnalazione senza login.
+5. **Scadenzario > Nuovo piano**: parti da un modello (estintori, idranti, porte tagliafuoco, luci di emergenza,
+   recipienti a pressione, serbatoi), scegli l'asset o il reparto, la prima scadenza e i giorni di anticipo.
+   L'OdL con la checklist compare da solo nella lista del tecnico; quando viene completato il piano si aggiorna.
+   Le periodicità dei modelli vanno confermate con il manutentore o con il libretto dell'attrezzatura.
 
 ## Ruoli
 
 | Ruolo | Può |
 | --- | --- |
-| Responsabile | tutto: utenti, anagrafica, import, etichette, documenti |
+| Responsabile | tutto: utenti, anagrafica, import, etichette, documenti, piani e scadenzario, cruscotto, export |
 | Tecnico | consultare asset e documenti, caricare foto e documenti |
 | Richiedente | aprire segnalazioni |
 
